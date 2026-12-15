@@ -30,6 +30,7 @@
   .btn-sm{padding:7px 13px;font-size:.88rem;border-radius:10px}
   .btn-outline{background:white;color:var(--primary);border:2px solid var(--primary)}
   .btn-gray{background:#666;color:white}
+  .btn-exit{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
   .btn-green{background:#059669;color:white}
   .btn-warn{background:#d97706;color:white}
   .btn-del{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;cursor:pointer;padding:4px 8px;font-size:.85rem}
@@ -54,115 +55,142 @@
   .log-table th{background:#f1f5f9;color:#334155}
   .status-tip{font-size:.9rem;color:#059669;margin-top:8px;min-height:1.2em}
   .status-err{color:#dc2626}
+  .goodbye-box{background:#f8fafc;border:2px solid #cbd5e1;border-radius:24px;padding:36px 24px;margin:16px 0}
 </style>
 </head>
 <body oncontextmenu="return false;">
 <div id="game-container">
-  <div class="score-board">
-    <div class="score-board-top">
-      <span id="score-round-progress">最近记录（前 0/10 条）· 答对：0 题 · 合计得分：0 分</span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="handleResetScore()">🔄 立即清零重记</button>
+  <div id="main-shell">
+    <div class="score-board">
+      <div class="score-board-top">
+        <span id="score-round-progress">最近记录（前 0/10 条）· 答对：0 题 · 合计得分：0 分</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="handleResetScore()">🔄 立即清零重记</button>
+      </div>
+      <div id="score-rounds-list" class="score-rounds-wrap"></div>
+      <div id="score-banner-tip" class="score-banner"></div>
     </div>
-    <div id="score-rounds-list" class="score-rounds-wrap"></div>
-    <div id="score-banner-tip" class="score-banner"></div>
+
+    <div id="view-welcome">
+      <div class="top-bar">
+        <button type="button" class="btn btn-outline btn-sm" onclick="showLogs()">📊 练习记录</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gray btn-sm" onclick="resetLocalData()">♻️ 恢复默认词库</button>
+          <button type="button" class="btn btn-exit btn-sm" onclick="exitGame()">🚪 退出游戏</button>
+        </div>
+      </div>
+      <h1 style="color:#4f46e5;margin:4px 0">🚀 最强大脑·专注记忆训练营（高级版）</h1>
+      <p id="welcome-subtitle">选择词库后开始挑战，支持多套词库、批量导入与错题组重练</p>
+
+      <div class="deck-bar">
+        <label for="deck-select"><b>当前词库：</b></label>
+        <select id="deck-select" onchange="onDeckChange()"></select>
+        <input id="new-deck-name" placeholder="新词库名称（如：三年级生字）" style="width:185px">
+        <button type="button" class="btn btn-green btn-sm" onclick="createNewDeck()">➕ 新建词库</button>
+        <button type="button" class="btn btn-del" onclick="deleteCurrentDeck()">删除当前库</button>
+      </div>
+
+      <div class="phrase-grid" id="all-phrases-list"></div>
+      <button type="button" class="btn" onclick="startFullGame()">🎯 记好了，开始挑战！</button>
+      <button type="button" class="btn btn-outline" onclick="showEditor()">✏️ 编辑 / 批量导入词库</button>
+      <div id="welcome-status" class="status-tip"></div>
+    </div>
+
+    <div id="view-game" class="hidden">
+      <div class="top-bar">
+        <span id="mode-badge" style="font-weight:bold;color:#4f46e5">标准挑战模式</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
+          <button type="button" class="btn btn-exit btn-sm" onclick="exitGame()">🚪 退出游戏</button>
+        </div>
+      </div>
+      <h2 id="card-title" style="color:#f59e0b;margin:6px 0">第 1 组卡片</h2>
+      <div class="stats-strip">
+        <span>当前卡片已看：<b id="round-timer">0.0</b> 秒</span>
+        <span>本局累计用时：<b id="total-timer">0.0</b> 秒</span>
+      </div>
+      <p>仔细找一找，这里面有你想的那个宝贝吗？</p>
+      <div class="phrase-grid" id="card-phrases"></div>
+      <button type="button" class="btn" onclick="handleChoice(true)">✅ 有的</button>
+      <button type="button" class="btn btn-outline" onclick="handleChoice(false)">❌ 没有</button>
+    </div>
+
+    <div id="view-result" class="hidden">
+      <div class="top-bar">
+        <span></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
+          <button type="button" class="btn btn-exit btn-sm" onclick="exitGame()">🚪 退出游戏</button>
+        </div>
+      </div>
+      <h1 id="result-title">🏆 本轮完成！</h1>
+      <div id="result-box">
+        <div id="result-en"></div>
+        <div id="result-zh"></div>
+        <div id="result-subnote"></div>
+      </div>
+      <div id="result-timing" class="stats-strip"></div>
+      <p>是这个宝贝吗？</p>
+      <button type="button" class="btn btn-green" onclick="confirmCorrect()">🎉 如果是，祝贺全找对了</button>
+      <button type="button" class="btn" style="background:#dc2626" onclick="showCorrection()">❌ 不是，帮我查下错在哪？</button>
+    </div>
+
+    <div id="view-correction" class="hidden">
+      <div class="top-bar">
+        <span></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
+          <button type="button" class="btn btn-exit btn-sm" onclick="exitGame()">🚪 退出游戏</button>
+        </div>
+      </div>
+      <h2>🧐 魔法侦探在调查...</h2>
+      <p>请点击下方你刚才心里想的那个宝贝，侦探会给出每张卡片的正确答案与用时：</p>
+      <div class="phrase-grid" id="correction-list"></div>
+      <div id="analysis-result" class="detective-box hidden"></div>
+      <div id="correction-actions" class="hidden" style="margin-top:16px">
+        <button type="button" id="retry-wrong-btn" class="btn btn-warn hidden" onclick="startWrongCardsRetry()">🎯 只练选错的卡片组</button>
+        <button type="button" class="btn" onclick="handleFinishAndReturn(false)">🔄 重新开始整局</button>
+      </div>
+    </div>
+
+    <div id="view-editor" class="hidden">
+      <h2>✏️ 词库编辑器与批量导入</h2>
+      <div id="editor-meta" class="editor-meta"></div>
+      <div id="editor-list" style="max-height:320px;overflow-y:auto;margin-bottom:10px;padding-right:4px;"></div>
+
+      <div class="bulk-box">
+        <div style="font-weight:bold;margin-bottom:6px;color:#334155">📥 批量粘贴导入（每行一条，可用逗号、竖线 | 或空格分隔主词条与释义，如：<code>Serendipity | 意外之喜</code> 或直接写 <code>惊喜连连</code>）</div>
+        <textarea id="bulk-input" placeholder="在这里粘贴多行词条..."></textarea>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="importBulkText()">⚡ 追加到上方列表</button>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-green" onclick="addEditorRow()">➕ 添加一行</button>
+        <button type="button" class="btn" onclick="savePhrases()">💾 保存到当前词库</button>
+        <button type="button" class="btn btn-outline" onclick="returnToWelcome()">返回</button>
+      </div>
+      <div id="editor-status" class="status-tip"></div>
+    </div>
+
+    <div id="view-logs" class="hidden">
+      <div class="top-bar">
+        <button type="button" class="btn btn-outline btn-sm" onclick="returnToWelcome()">← 返回首页</button>
+        <button type="button" class="btn btn-del btn-sm" onclick="clearPracticeLogs()">🗑️ 清空记录</button>
+      </div>
+      <h2>📊 专注练习记录（最近 30 条）</h2>
+      <div id="logs-container"></div>
+    </div>
   </div>
 
-  <div id="view-welcome">
-    <div class="top-bar">
-      <button type="button" class="btn btn-outline btn-sm" onclick="showLogs()">📊 练习记录</button>
-      <button type="button" class="btn btn-gray btn-sm" onclick="resetLocalData()">♻️ 恢复默认词库</button>
+  <div id="view-goodbye" class="hidden goodbye-box">
+    <div style="font-size:3rem;margin-bottom:10px;">👋</div>
+    <h1 style="color:#4f46e5;margin:6px 0;">已退出专注记忆训练营</h1>
+    <p style="font-size:1.05rem;color:#334155;line-height:1.8;margin:14px auto;max-width:520px;">
+      本次练习已结束，词库与得分记录均已自动保存在本地浏览器中。<br>
+      <b>您可以直接关闭当前网页标签页，下次再见！</b>
+    </p>
+    <div style="margin-top:22px;">
+      <button type="button" class="btn" onclick="reenterGame()">🚀 重新进入训练营</button>
     </div>
-    <h1 style="color:#4f46e5;margin:4px 0">🚀 最强大脑·专注记忆训练营（高级版）</h1>
-    <p id="welcome-subtitle">选择词库后开始挑战，支持多套词库、批量导入与错题组重练</p>
-
-    <div class="deck-bar">
-      <label for="deck-select"><b>当前词库：</b></label>
-      <select id="deck-select" onchange="onDeckChange()"></select>
-      <input id="new-deck-name" placeholder="新词库名称（如：三年级生字）" style="width:185px">
-      <button type="button" class="btn btn-green btn-sm" onclick="createNewDeck()">➕ 新建词库</button>
-      <button type="button" class="btn btn-del" onclick="deleteCurrentDeck()">删除当前库</button>
-    </div>
-
-    <div class="phrase-grid" id="all-phrases-list"></div>
-    <button type="button" class="btn" onclick="startFullGame()">🎯 记好了，开始挑战！</button>
-    <button type="button" class="btn btn-outline" onclick="showEditor()">✏️ 编辑 / 批量导入词库</button>
-    <div id="welcome-status" class="status-tip"></div>
-  </div>
-
-  <div id="view-game" class="hidden">
-    <div class="top-bar">
-      <span id="mode-badge" style="font-weight:bold;color:#4f46e5">标准挑战模式</span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
-    </div>
-    <h2 id="card-title" style="color:#f59e0b;margin:6px 0">第 1 组卡片</h2>
-    <div class="stats-strip">
-      <span>当前卡片已看：<b id="round-timer">0.0</b> 秒</span>
-      <span>本局累计用时：<b id="total-timer">0.0</b> 秒</span>
-    </div>
-    <p>仔细找一找，这里面有你想的那个宝贝吗？</p>
-    <div class="phrase-grid" id="card-phrases"></div>
-    <button type="button" class="btn" onclick="handleChoice(true)">✅ 有的</button>
-    <button type="button" class="btn btn-outline" onclick="handleChoice(false)">❌ 没有</button>
-  </div>
-
-  <div id="view-result" class="hidden">
-    <div class="top-bar">
-      <span></span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
-    </div>
-    <h1 id="result-title">🏆 本轮完成！</h1>
-    <div id="result-box">
-      <div id="result-en"></div>
-      <div id="result-zh"></div>
-      <div id="result-subnote"></div>
-    </div>
-    <div id="result-timing" class="stats-strip"></div>
-    <p>是这个宝贝吗？</p>
-    <button type="button" class="btn btn-green" onclick="confirmCorrect()">🎉 如果是，祝贺全找对了</button>
-    <button type="button" class="btn" style="background:#dc2626" onclick="showCorrection()">❌ 不是，帮我查下错在哪？</button>
-  </div>
-
-  <div id="view-correction" class="hidden">
-    <div class="top-bar">
-      <span></span>
-      <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
-    </div>
-    <h2>🧐 魔法侦探在调查...</h2>
-    <p>请点击下方你刚才心里想的那个宝贝，侦探会给出每张卡片的正确答案与用时：</p>
-    <div class="phrase-grid" id="correction-list"></div>
-    <div id="analysis-result" class="detective-box hidden"></div>
-    <div id="correction-actions" class="hidden" style="margin-top:16px">
-      <button type="button" id="retry-wrong-btn" class="btn btn-warn hidden" onclick="startWrongCardsRetry()">🎯 只练选错的卡片组</button>
-      <button type="button" class="btn" onclick="handleFinishAndReturn(false)">🔄 重新开始整局</button>
-    </div>
-  </div>
-
-  <div id="view-editor" class="hidden">
-    <h2>✏️ 词库编辑器与批量导入</h2>
-    <div id="editor-meta" class="editor-meta"></div>
-    <div id="editor-list" style="max-height:320px;overflow-y:auto;margin-bottom:10px;padding-right:4px;"></div>
-
-    <div class="bulk-box">
-      <div style="font-weight:bold;margin-bottom:6px;color:#334155">📥 批量粘贴导入（每行一条，可用逗号、竖线 | 或空格分隔主词条与释义，如：<code>Serendipity | 意外之喜</code> 或直接写 <code>惊喜连连</code>）</div>
-      <textarea id="bulk-input" placeholder="在这里粘贴多行词条..."></textarea>
-      <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="importBulkText()">⚡ 追加到上方列表</button>
-    </div>
-
-    <div>
-      <button type="button" class="btn btn-green" onclick="addEditorRow()">➕ 添加一行</button>
-      <button type="button" class="btn" onclick="savePhrases()">💾 保存到当前词库</button>
-      <button type="button" class="btn btn-outline" onclick="returnToWelcome()">返回</button>
-    </div>
-    <div id="editor-status" class="status-tip"></div>
-  </div>
-
-  <div id="view-logs" class="hidden">
-    <div class="top-bar">
-      <button type="button" class="btn btn-outline btn-sm" onclick="returnToWelcome()">← 返回首页</button>
-      <button type="button" class="btn btn-del btn-sm" onclick="clearPracticeLogs()">🗑️ 清空记录</button>
-    </div>
-    <h2>📊 专注练习记录（最近 30 条）</h2>
-    <div id="logs-container"></div>
   </div>
 </div>
 
@@ -420,12 +448,28 @@ function loadPhrasesForDeck(deckId) {
 
 function returnToWelcome() {
   stopTimers();
+  document.getElementById('main-shell').classList.remove('hidden');
+  document.getElementById('view-goodbye').classList.add('hidden');
   ['view-game', 'view-result', 'view-correction', 'view-editor', 'view-logs'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('hidden');
   });
   document.getElementById('view-welcome').classList.remove('hidden');
   refreshTopScoreFromLocal();
+}
+
+function exitGame() {
+  stopTimers();
+  document.getElementById('main-shell').classList.add('hidden');
+  document.getElementById('view-goodbye').classList.remove('hidden');
+  // 浏览器安全策略下，非脚本打开的标签页 window.close() 可能被拦截，因此始终保留清晰的关闭网页提示与“重新进入”按钮
+  try {
+    window.close();
+  } catch (e) {}
+}
+
+function reenterGame() {
+  returnToWelcome();
 }
 
 function finishCurrentGame(isCorrect) {
@@ -835,7 +879,6 @@ function importBulkText() {
   }
 
   const listEl = document.getElementById('editor-list');
-  // 如果当前只有默认的4条占位示例，先自动清空方便直接导入
   const existingInputs = Array.from(listEl.querySelectorAll('.inp-en')).map(i => i.value.trim());
   if (existingInputs.length === 4 && existingInputs.every(v => v.startsWith('示例词条'))) {
     listEl.innerHTML = '';

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+<meta charset="UTF-8">
+<title>🚀 最强大脑·专注记忆训练营（高级版）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root{--primary:#4f46e5;--secondary:#f59e0b;--bg:#f8fafc}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);margin:0;display:flex;justify-content:center;min-height:100vh;-webkit-user-select:none;user-select:none}
+  #game-container{background:white;width:95%;max-width:860px;padding:25px;margin:20px;border-radius:30px;box-shadow:0 20px 50px rgba(0,0,0,.1);text-align:center}
+  .score-board{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:18px;padding:12px 16px;margin-bottom:14px;text-align:left}
+  .score-board-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-weight:bold;color:#166534}
+  .score-rounds-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  .score-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.82rem;font-weight:bold;border:1px solid transparent}
+  .score-chip-win{background:#dcfce7;color:#166534;border-color:#86efac}
+  .score-chip-zero{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+  .score-banner{margin-top:6px;font-size:.88rem;color:#059669;font-weight:bold}
+  .top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .deck-bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;background:#eef2ff;padding:12px 16px;border-radius:16px;margin-bottom:14px}
+  .deck-bar select,.deck-bar input{padding:7px 10px;border-radius:10px;border:1px solid #c7d2fe;font-size:.92rem;background:white}
+  .phrase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin:16px 0;max-height:330px;overflow-y:auto;padding:15px;background:#f1f5f9;border-radius:20px}
+  .phrase-item{background:white;padding:8px;border-radius:10px;border:1px solid #e2e8f0;display:flex;flex-direction:column;cursor:pointer;transition:.2s}
+  .phrase-item:hover{border-color:var(--primary);background:#eef2ff}
+  .phrase-item.selected-target{border-color:#059669;background:#ecfdf5;box-shadow:0 0 0 2px rgba(5,150,105,.25)}
+  .phrase-item .en{font-weight:bold;color:var(--primary);font-size:.95rem}
+  .phrase-item .zh{color:#64748b;font-size:.8rem}
+  .btn{background:var(--primary);color:white;border:none;padding:11px 20px;font-size:.98rem;border-radius:12px;cursor:pointer;margin:4px;transition:.2s}
+  .btn:active{transform:scale(.95)}
+  .btn-sm{padding:7px 13px;font-size:.88rem;border-radius:10px}
+  .btn-outline{background:white;color:var(--primary);border:2px solid var(--primary)}
+  .btn-gray{background:#666;color:white}
+  .btn-green{background:#059669;color:white}
+  .btn-warn{background:#d97706;color:white}
+  .btn-del{background:#fee2e2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;cursor:pointer;padding:4px 8px;font-size:.85rem}
+  .hidden{display:none}
+  #result-box{background:#fff9eb;padding:24px;border-radius:20px;border:3px dashed var(--secondary);margin:14px}
+  #result-en{font-size:2.8rem;font-weight:900}
+  #result-zh{font-size:1.7rem;color:var(--secondary)}
+  #result-subnote{font-size:.95rem;color:#059669;margin-top:8px;font-weight:bold}
+  .stats-strip{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:.9rem;color:#475569;margin-bottom:10px}
+  .detective-box{background:#fff1f2;border:2px solid #fda4af;padding:20px;border-radius:20px;margin-top:18px;text-align:left;line-height:1.7}
+  .card-check-list{margin-top:12px;padding-left:0;list-style:none}
+  .card-check-list li{padding:6px 10px;margin-bottom:6px;border-radius:10px;background:rgba(255,255,255,.8)}
+  .correct-tag{color:#059669;font-weight:bold}
+  .wrong-tag{color:#dc2626;font-weight:bold}
+  .edit-row{display:grid;grid-template-columns:46px 1fr 1fr 56px;gap:8px;margin-bottom:8px;align-items:center;text-align:left}
+  .edit-row input{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.92rem;width:100%;box-sizing:border-box}
+  .bulk-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:12px;margin:12px 0;text-align:left}
+  .bulk-box textarea{width:100%;height:95px;border-radius:10px;border:1px solid #cbd5e1;padding:8px;box-sizing:border-box;font-family:inherit;font-size:.9rem}
+  .editor-meta{background:#eef2ff;color:#3730a3;padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:.9rem;font-weight:bold}
+  .log-table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:12px;text-align:left}
+  .log-table th,.log-table td{border-bottom:1px solid #e2e8f0;padding:8px 6px}
+  .log-table th{background:#f1f5f9;color:#334155}
+  .status-tip{font-size:.9rem;color:#059669;margin-top:8px;min-height:1.2em}
+  .status-err{color:#dc2626}
+</style>
+</head>
+<body oncontextmenu="return false;">
+<div id="game-container">
+  <div class="score-board">
+    <div class="score-board-top">
+      <span id="score-round-progress">最近记录（前 0/10 条）· 答对：0 题 · 合计得分：0 分</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="handleResetScore()">🔄 立即清零重记</button>
+    </div>
+    <div id="score-rounds-list" class="score-rounds-wrap"></div>
+    <div id="score-banner-tip" class="score-banner"></div>
+  </div>
+
+  <div id="view-welcome">
+    <div class="top-bar">
+      <button type="button" class="btn btn-outline btn-sm" onclick="showLogs()">📊 练习记录</button>
+      <button type="button" class="btn btn-gray btn-sm" onclick="resetLocalData()">♻️ 恢复默认词库</button>
+    </div>
+    <h1 style="color:#4f46e5;margin:4px 0">🚀 最强大脑·专注记忆训练营（高级版）</h1>
+    <p id="welcome-subtitle">选择词库后开始挑战，支持多套词库、批量导入与错题组重练</p>
+
+    <div class="deck-bar">
+      <label for="deck-select"><b>当前词库：</b></label>
+      <select id="deck-select" onchange="onDeckChange()"></select>
+      <input id="new-deck-name" placeholder="新词库名称（如：三年级生字）" style="width:185px">
+      <button type="button" class="btn btn-green btn-sm" onclick="createNewDeck()">➕ 新建词库</button>
+      <button type="button" class="btn btn-del" onclick="deleteCurrentDeck()">删除当前库</button>
+    </div>
+
+    <div class="phrase-grid" id="all-phrases-list"></div>
+    <button type="button" class="btn" onclick="startFullGame()">🎯 记好了，开始挑战！</button>
+    <button type="button" class="btn btn-outline" onclick="showEditor()">✏️ 编辑 / 批量导入词库</button>
+    <div id="welcome-status" class="status-tip"></div>
+  </div>
+
+  <div id="view-game" class="hidden">
+    <div class="top-bar">
+      <span id="mode-badge" style="font-weight:bold;color:#4f46e5">标准挑战模式</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
+    </div>
+    <h2 id="card-title" style="color:#f59e0b;margin:6px 0">第 1 组卡片</h2>
+    <div class="stats-strip">
+      <span>当前卡片已看：<b id="round-timer">0.0</b> 秒</span>
+      <span>本局累计用时：<b id="total-timer">0.0</b> 秒</span>
+    </div>
+    <p>仔细找一找，这里面有你想的那个宝贝吗？</p>
+    <div class="phrase-grid" id="card-phrases"></div>
+    <button type="button" class="btn" onclick="handleChoice(true)">✅ 有的</button>
+    <button type="button" class="btn btn-outline" onclick="handleChoice(false)">❌ 没有</button>
+  </div>
+
+  <div id="view-result" class="hidden">
+    <div class="top-bar">
+      <span></span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
+    </div>
+    <h1 id="result-title">🏆 本轮完成！</h1>
+    <div id="result-box">
+      <div id="result-en"></div>
+      <div id="result-zh"></div>
+      <div id="result-subnote"></div>
+    </div>
+    <div id="result-timing" class="stats-strip"></div>
+    <p>是这个宝贝吗？</p>
+    <button type="button" class="btn btn-green" onclick="confirmCorrect()">🎉 如果是，祝贺全找对了</button>
+    <button type="button" class="btn" style="background:#dc2626" onclick="showCorrection()">❌ 不是，帮我查下错在哪？</button>
+  </div>
+
+  <div id="view-correction" class="hidden">
+    <div class="top-bar">
+      <span></span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="handleFinishAndReturn(false)">🏠 退出重玩</button>
+    </div>
+    <h2>🧐 魔法侦探在调查...</h2>
+    <p>请点击下方你刚才心里想的那个宝贝，侦探会给出每张卡片的正确答案与用时：</p>
+    <div class="phrase-grid" id="correction-list"></div>
+    <div id="analysis-result" class="detective-box hidden"></div>
+    <div id="correction-actions" class="hidden" style="margin-top:16px">
+      <button type="button" id="retry-wrong-btn" class="btn btn-warn hidden" onclick="startWrongCardsRetry()">🎯 只练选错的卡片组</button>
+      <button type="button" class="btn" onclick="handleFinishAndReturn(false)">🔄 重新开始整局</button>
+    </div>
+  </div>
+
+  <div id="view-editor" class="hidden">
+    <h2>✏️ 词库编辑器与批量导入</h2>
+    <div id="editor-meta" class="editor-meta"></div>
+    <div id="editor-list" style="max-height:320px;overflow-y:auto;margin-bottom:10px;padding-right:4px;"></div>
+
+    <div class="bulk-box">
+      <div style="font-weight:bold;margin-bottom:6px;color:#334155">📥 批量粘贴导入（每行一条，可用逗号、竖线 | 或空格分隔主词条与释义，如：<code>Serendipity | 意外之喜</code> 或直接写 <code>惊喜连连</code>）</div>
+      <textarea id="bulk-input" placeholder="在这里粘贴多行词条..."></textarea>
+      <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="importBulkText()">⚡ 追加到上方列表</button>
+    </div>
+
+    <div>
+      <button type="button" class="btn btn-green" onclick="addEditorRow()">➕ 添加一行</button>
+      <button type="button" class="btn" onclick="savePhrases()">💾 保存到当前词库</button>
+      <button type="button" class="btn btn-outline" onclick="returnToWelcome()">返回</button>
+    </div>
+    <div id="editor-status" class="status-tip"></div>
+  </div>
+
+  <div id="view-logs" class="hidden">
+    <div class="top-bar">
+      <button type="button" class="btn btn-outline btn-sm" onclick="returnToWelcome()">← 返回首页</button>
+      <button type="button" class="btn btn-del btn-sm" onclick="clearPracticeLogs()">🗑️ 清空记录</button>
+    </div>
+    <h2>📊 专注练习记录（最近 30 条）</h2>
+    <div id="logs-container"></div>
+  </div>
+</div>
+
+<script>
+document.onkeydown = (e) => {
+  if (e.keyCode === 123 || (e.ctrlKey && e.keyCode === 85) || (e.ctrlKey && e.shiftKey && e.keyCode === 73)) return false;
+};
+
+const STORAGE_KEY_STORE = 'brain_camp_web_store_v1';
+
+const DEFAULT_IDIOM_PHRASES = [
+  [1, "一心一意", "一心一意"], [2, "二话不说", "二话不说"], [3, "三心二意", "三心二意"],
+  [4, "四面八方", "四面八方"], [5, "五颜六色", "五颜六色"], [6, "六神无主", "六神无主"],
+  [7, "七上八下", "七上八下"], [8, "八仙过海", "八仙过海"], [9, "九牛一毛", "九牛一毛"],
+  [10, "十全十美", "十全十美"], [11, "画蛇添足", "画蛇添足"], [12, "守株待兔", "守株待兔"],
+  [13, "亡羊补牢", "亡羊补牢"], [14, "井底之蛙", "井底之蛙"], [15, "狐假虎威", "狐假虎威"],
+  [16, "龟兔赛跑", "龟兔赛跑"], [17, "拔苗助长", "拔苗助长"], [18, "盲人摸象", "盲人摸象"],
+  [19, "胸有成竹", "胸有成竹"], [20, "一箭双雕", "一箭双雕"], [21, "风和日丽", "风和日丽"],
+  [22, "鸟语花香", "鸟语花香"], [23, "春暖花开", "春暖花开"], [24, "秋高气爽", "秋高气爽"],
+  [25, "白雪皑皑", "白雪皑皑"], [26, "电闪雷鸣", "电闪雷鸣"], [27, "繁星点点", "繁星点点"],
+  [28, "蓝天白云", "蓝天白云"], [29, "青山绿水", "青山绿水"], [30, "落英缤纷", "落英缤纷"],
+  [31, "津津有味", "津津有味"], [32, "哈哈大笑", "哈哈大笑"], [33, "手舞足蹈", "手舞足蹈"],
+  [34, "自言自语", "自言自语"], [35, "东张西望", "东张西望"], [36, "前仰后合", "前仰后合"],
+  [37, "又蹦又跳", "又蹦又跳"], [38, "摇头晃脑", "摇头晃脑"], [39, "眉开眼笑", "眉开眼笑"],
+  [40, "愁眉苦脸", "愁眉苦脸"], [41, "苹果红红", "苹果红红"], [42, "香蕉弯弯", "香蕉弯弯"],
+  [43, "葡萄串串", "葡萄串串"], [44, "西瓜圆圆", "西瓜圆圆"], [45, "牛奶香香", "牛奶香香"],
+  [46, "面包软软", "面包软软"], [47, "糖果甜甜", "糖果甜甜"], [48, "饼干脆脆", "饼干脆脆"],
+  [49, "冰淇淋凉", "冰淇淋凉"], [50, "可乐泡泡", "可乐泡泡"], [51, "小小脑袋", "小小脑袋"],
+  [52, "大大眼睛", "大大眼睛"], [53, "长长头发", "长长头发"], [54, "白白牙齿", "白白牙齿"],
+  [55, "红红嘴巴", "红红嘴巴"], [56, "软软耳朵", "软软耳朵"], [57, "胖胖小手", "胖胖小手"],
+  [58, "厚厚书本", "厚厚书本"], [59, "五彩铅笔", "五彩铅笔"], [60, "圆圆皮球", "圆圆皮球"],
+  [61, "天天开心", "天天开心"], [62, "生日快乐", "生日快乐"], [63, "学习进步", "学习进步"]
+];
+
+const SAMPLE_ENGLISH_PHRASES = [
+  [1, "Apple", "苹果"], [2, "Banana", "香蕉"], [3, "Tiger", "老虎"],
+  [4, "Elephant", "大象"], [5, "Sunshine", "阳光"], [6, "Rainbow", "彩虹"],
+  [7, "Book", "书本"], [8, "Pencil", "铅笔"], [9, "Friend", "朋友"],
+  [10, "Smile", "微笑"], [11, "Ocean", "海洋"], [12, "Mountain", "高山"],
+  [13, "Garden", "花园"], [14, "Star", "星星"], [15, "Moon", "月亮"]
+];
+
+function buildDefaultStore() {
+  return {
+    nextDeckId: 3,
+    decks: [
+      {
+        id: 1,
+        name: "默认成语营（63词）",
+        phrases: DEFAULT_IDIOM_PHRASES.map(([id, english, chinese]) => ({ id, english, chinese }))
+      },
+      {
+        id: 2,
+        name: "英语启蒙词库（15词）",
+        phrases: SAMPLE_ENGLISH_PHRASES.map(([id, english, chinese]) => ({ id, english, chinese }))
+      }
+    ],
+    logs: [],
+    baselineIndex: 0
+  };
+}
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_STORE);
+    if (!raw) {
+      const init = buildDefaultStore();
+      saveStore(init);
+      return init;
+    }
+    const parsed = JSON.parse(raw);
+    const fallback = buildDefaultStore();
+    return {
+      nextDeckId: Number(parsed.nextDeckId) || fallback.nextDeckId,
+      decks: Array.isArray(parsed.decks) && parsed.decks.length ? parsed.decks : fallback.decks,
+      logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+      baselineIndex: Math.max(0, Number(parsed.baselineIndex) || 0)
+    };
+  } catch (e) {
+    return buildDefaultStore();
+  }
+}
+
+function saveStore(store) {
+  try {
+    localStorage.setItem(STORAGE_KEY_STORE, JSON.stringify(store));
+  } catch (e) {
+    console.warn('无法写入 localStorage:', e);
+  }
+}
+
+function formatNow() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+let store = loadStore();
+let decks = [];
+let currentDeckId = null;
+let currentDeckName = '';
+let phrases = [];
+
+let roundQueue = [];
+let queueIndex = 0;
+let userChoices = {};
+let roundDurations = {};
+let calculatedId = 0;
+let isRetryWrongMode = false;
+let currentGameScored = false;
+let gameCompletedAllCards = false;
+
+let retryBaseCorrectSum = 0;
+let retryTargetPhrase = null;
+
+let roundStartMs = 0;
+let gameStartMs = 0;
+let timerHandle = null;
+
+function calcRounds(count) {
+  if (count <= 1) return 1;
+  return Math.ceil(Math.log2(count + 1));
+}
+
+function formatDeckOptionLabel(d) {
+  const name = String(d.name || '');
+  if (/\d+\s*词/.test(name)) return name;
+  return `${name}（${d.phrase_count}词）`;
+}
+
+function calcLogScore(wrongRounds) {
+  const val = String(wrongRounds || '').trim();
+  if (!val || val === '无错题' || val === '全部正确') {
+    return 10;
+  }
+  return 0;
+}
+
+function getBadgeLabel(correctCount) {
+  if (correctCount >= 10) return '🌟 红五星';
+  if (correctCount === 9)  return '👍 大拇指';
+  if (correctCount >= 6)   return '😊 笑脸';
+  return '💪 继续加油';
+}
+
+function syncTopScoreFromLogs(logs) {
+  const list = Array.isArray(logs) ? logs : [];
+  const base = Math.min(store.baselineIndex || 0, list.length);
+  const activeList = list.slice(0, Math.max(0, list.length - base));
+
+  const top10Desc = activeList.slice(0, 10);
+  const ordered10 = [...top10Desc].reverse();
+
+  const count = ordered10.length;
+  let totalScore = 0;
+  let correctCount = 0;
+
+  const chipsHtml = ordered10.map((r, idx) => {
+    const sc = calcLogScore(r.wrong_rounds);
+    totalScore += sc;
+    if (sc === 10) correctCount += 1;
+    const cls = sc === 10 ? 'score-chip-win' : 'score-chip-zero';
+    const labelName = r.target_text || r.guessed_text || `第${idx + 1}条`;
+    return `<span class="score-chip ${cls}" title="${r.created_at || ''} · ${labelName}">#${idx + 1} ${sc}分</span>`;
+  });
+
+  const progressEl = document.getElementById('score-round-progress');
+  const chipsEl = document.getElementById('score-rounds-list');
+  const bannerEl = document.getElementById('score-banner-tip');
+
+  if (progressEl) {
+    progressEl.innerText = `最近记录（前 ${count}/10 条）· 答对：${correctCount} 题 · 合计得分：${totalScore} 分`;
+  }
+  if (chipsEl) {
+    chipsEl.innerHTML = chipsHtml.length
+      ? chipsHtml.join('')
+      : '<span style="color:#64748b;font-size:.84rem;">暂无记录（每条无错 10 分，有错 0 分）</span>';
+  }
+  if (bannerEl) {
+    bannerEl.innerText = count > 0
+      ? `前 ${count} 条评价：${getBadgeLabel(correctCount)}（满 10 条最高 100 分，6 题😊 / 9 题👍 / 10 题🌟）`
+      : '完成练习后，记录前 10 条得分将自动显示在这里';
+  }
+}
+
+function refreshTopScoreFromLocal() {
+  syncTopScoreFromLogs(store.logs);
+}
+
+function handleResetScore() {
+  store.baselineIndex = store.logs.length;
+  saveStore(store);
+  refreshTopScoreFromLocal();
+  const bannerEl = document.getElementById('score-banner-tip');
+  if (bannerEl) {
+    bannerEl.innerText = '已清零重记，接下来新的练习记录将重新计入前 10 条！';
+  }
+}
+
+function resetLocalData() {
+  if (!confirm('确定要恢复默认的成语营（63词）和英语启蒙词库（15词）吗？当前自建词库与本地练习记录将被重置。')) return;
+  store = buildDefaultStore();
+  saveStore(store);
+  initApp();
+}
+
+function initApp() {
+  store = loadStore();
+  decks = store.decks.map(d => ({
+    id: d.id,
+    name: d.name,
+    phrase_count: Array.isArray(d.phrases) ? d.phrases.length : 0
+  }));
+
+  const sel = document.getElementById('deck-select');
+  sel.innerHTML = '';
+  decks.forEach(d => {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = formatDeckOptionLabel(d);
+    sel.appendChild(opt);
+  });
+
+  if (decks.length > 0) {
+    currentDeckId = decks[0].id;
+    currentDeckName = decks[0].name;
+    sel.value = currentDeckId;
+    loadPhrasesForDeck(currentDeckId);
+  }
+  refreshTopScoreFromLocal();
+}
+
+function onDeckChange() {
+  const sel = document.getElementById('deck-select');
+  currentDeckId = Number(sel.value);
+  const found = decks.find(d => d.id === currentDeckId);
+  currentDeckName = found ? found.name : '';
+  loadPhrasesForDeck(currentDeckId);
+}
+
+function loadPhrasesForDeck(deckId) {
+  const targetDeck = store.decks.find(d => d.id === Number(deckId));
+  phrases = targetDeck && Array.isArray(targetDeck.phrases)
+    ? targetDeck.phrases.map((p, idx) => ({
+        id: Number(p.id) || (idx + 1),
+        english: String(p.english || ''),
+        chinese: String(p.chinese || '')
+      }))
+    : [];
+  const rounds = calcRounds(phrases.length);
+  document.getElementById('welcome-subtitle').innerText =
+    `当前词库「${currentDeckName}」共 ${phrases.length} 个词条，完整挑战需要 ${rounds} 组卡片`;
+  renderWelcomeList();
+}
+
+function returnToWelcome() {
+  stopTimers();
+  ['view-game', 'view-result', 'view-correction', 'view-editor', 'view-logs'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+  document.getElementById('view-welcome').classList.remove('hidden');
+  refreshTopScoreFromLocal();
+}
+
+function finishCurrentGame(isCorrect) {
+  if (isRetryWrongMode) return;
+  if (currentGameScored) return;
+  currentGameScored = true;
+}
+
+function handleFinishAndReturn(defaultCorrect = false) {
+  if (!isRetryWrongMode && !currentGameScored && gameCompletedAllCards) {
+    finishCurrentGame(defaultCorrect);
+  }
+  returnToWelcome();
+}
+
+function createNewDeck() {
+  const inp = document.getElementById('new-deck-name');
+  const name = inp.value.trim();
+  const statusEl = document.getElementById('welcome-status');
+  if (!name) {
+    statusEl.className = 'status-tip status-err';
+    statusEl.innerText = '请先输入新词库名称！';
+    return;
+  }
+  if (store.decks.some(d => d.name === name)) {
+    statusEl.className = 'status-tip status-err';
+    statusEl.innerText = '❌ 已存在同名词库';
+    return;
+  }
+
+  const newId = store.nextDeckId++;
+  store.decks.push({
+    id: newId,
+    name,
+    phrases: [
+      { id: 1, english: "示例词条一", chinese: "第一条解释" },
+      { id: 2, english: "示例词条二", chinese: "第二条解释" },
+      { id: 3, english: "示例词条三", chinese: "第三条解释" },
+      { id: 4, english: "示例词条四", chinese: "第四条解释" }
+    ]
+  });
+  saveStore(store);
+  inp.value = '';
+  initApp();
+  document.getElementById('deck-select').value = String(newId);
+  onDeckChange();
+  statusEl.className = 'status-tip';
+  statusEl.innerText = `✅ 已创建词库「${name}」，点击「编辑 / 批量导入词库」即可填入内容！`;
+}
+
+function deleteCurrentDeck() {
+  if (store.decks.length <= 1) {
+    alert('至少保留一套词库');
+    return;
+  }
+  if (!confirm(`确定要删除词库「${currentDeckName}」吗？`)) return;
+  store.decks = store.decks.filter(d => d.id !== Number(currentDeckId));
+  saveStore(store);
+  initApp();
+}
+
+function renderWelcomeList() {
+  const listEl = document.getElementById('all-phrases-list');
+  listEl.innerHTML = '';
+  phrases.forEach(p => listEl.appendChild(createItem(p)));
+}
+
+function createItem(p, onClickFn) {
+  const div = document.createElement('div');
+  div.className = 'phrase-item';
+  div.innerHTML = `<span class="en">${p.english}</span><span class="zh">${p.chinese}</span>`;
+  if (onClickFn) div.onclick = () => onClickFn(p, div);
+  return div;
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startTimers() {
+  stopTimers();
+  gameStartMs = performance.now();
+  roundStartMs = performance.now();
+  timerHandle = setInterval(() => {
+    const now = performance.now();
+    document.getElementById('round-timer').innerText = ((now - roundStartMs) / 1000).toFixed(1);
+    document.getElementById('total-timer').innerText = ((now - gameStartMs) / 1000).toFixed(1);
+  }, 100);
+}
+
+function stopTimers() {
+  if (timerHandle) {
+    clearInterval(timerHandle);
+    timerHandle = null;
+  }
+}
+
+function beginGameSession(indices, retryMode, baseSum = 0, targetObj = null) {
+  if (phrases.length < 2) {
+    alert('当前词库至少需要 2 个词条才能开始！');
+    return;
+  }
+  isRetryWrongMode = retryMode;
+  if (!retryMode) {
+    currentGameScored = false;
+    gameCompletedAllCards = false;
+  }
+  retryBaseCorrectSum = baseSum;
+  retryTargetPhrase = targetObj;
+
+  roundQueue = indices;
+  queueIndex = 0;
+  userChoices = {};
+  roundDurations = {};
+  calculatedId = retryMode ? baseSum : 0;
+
+  document.getElementById('view-welcome').classList.add('hidden');
+  document.getElementById('view-result').classList.add('hidden');
+  document.getElementById('view-correction').classList.add('hidden');
+  document.getElementById('view-game').classList.remove('hidden');
+
+  if (retryMode && targetObj) {
+    document.getElementById('mode-badge').innerText =
+      `🎯 错题重练（共 ${roundQueue.length} 组 · 目标词组：${targetObj.english}）`;
+  } else {
+    document.getElementById('mode-badge').innerText =
+      `🎮 ${currentDeckName}（共 ${roundQueue.length} 组）`;
+  }
+
+  startTimers();
+  renderCurrentQueueRound();
+}
+
+function startFullGame() {
+  const total = calcRounds(phrases.length);
+  const allIndices = Array.from({ length: total }, (_, i) => i);
+  beginGameSession(allIndices, false, 0, null);
+}
+
+function renderCurrentQueueRound() {
+  const bitIdx = roundQueue[queueIndex];
+  const mask = 1 << bitIdx;
+  let cardPhrases = phrases.filter(p => (p.id & mask) !== 0);
+  cardPhrases = shuffleArray(cardPhrases);
+  roundStartMs = performance.now();
+
+  document.getElementById('card-title').innerText =
+    `第 ${queueIndex + 1} / ${roundQueue.length} 组卡片（编号权重 ${mask}）`;
+  const box = document.getElementById('card-phrases');
+  box.innerHTML = '';
+  cardPhrases.forEach(p => box.appendChild(createItem(p)));
+}
+
+function handleChoice(hasItem) {
+  const bitIdx = roundQueue[queueIndex];
+  const elapsedSec = Number(((performance.now() - roundStartMs) / 1000).toFixed(1));
+  roundDurations[bitIdx] = elapsedSec;
+  userChoices[bitIdx] = hasItem;
+  if (hasItem) calculatedId += (1 << bitIdx);
+
+  queueIndex++;
+  if (queueIndex < roundQueue.length) {
+    renderCurrentQueueRound();
+  } else {
+    stopTimers();
+    if (!isRetryWrongMode) {
+      gameCompletedAllCards = true;
+    }
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('view-game').classList.add('hidden');
+  document.getElementById('view-result').classList.remove('hidden');
+  const totalSec = ((performance.now() - gameStartMs) / 1000).toFixed(1);
+  const subnoteEl = document.getElementById('result-subnote');
+
+  const matched = phrases.find(p => p.id === calculatedId);
+
+  if (isRetryWrongMode) {
+    document.getElementById('result-title').innerText = '🎯 错题组重练完成！';
+    document.getElementById('result-en').innerText = matched ? matched.english : `未匹配词条（编号 #${calculatedId}）`;
+    document.getElementById('result-zh').innerText = matched ? matched.chinese : '重练时还有卡片选错哦';
+
+    if (retryTargetPhrase && matched && matched.id === retryTargetPhrase.id) {
+      subnoteEl.style.color = '#059669';
+      subnoteEl.innerText = `✅ 太棒了！重练 ${roundQueue.length} 组卡片后，准确锁定目标词组「${retryTargetPhrase.english}」！`;
+    } else if (retryTargetPhrase) {
+      subnoteEl.style.color = '#dc2626';
+      subnoteEl.innerText = `⚠️ 原目标词组是「${retryTargetPhrase.english}」，重练后算出的结果还不一致，可点下方继续查错！`;
+    } else {
+      subnoteEl.innerText = `共重练 ${roundQueue.length} 组卡片`;
+    }
+  } else {
+    document.getElementById('result-title').innerText = '🏆 挑战结果';
+    document.getElementById('result-en').innerText = matched ? matched.english : '没猜中...';
+    document.getElementById('result-zh').innerText = matched ? matched.chinese : '是不是记错卡片啦？';
+    subnoteEl.innerText = '';
+  }
+
+  const perRoundText = roundQueue.map((bitIdx, idx) =>
+    `第${idx + 1}组: ${roundDurations[bitIdx] ?? 0}s`
+  ).join(' · ');
+
+  document.getElementById('result-timing').innerHTML =
+    `<span>本轮总用时：<b>${totalSec}</b> 秒</span><span>｜</span><span>${perRoundText}</span>`;
+}
+
+function sendPracticeLogBackground(targetText, wrongRoundsStr) {
+  const totalSec = Number(((performance.now() - gameStartMs) / 1000).toFixed(1));
+  const guessedText = document.getElementById('result-en').innerText || '未匹配';
+  const prefix = isRetryWrongMode ? '[错题重练] ' : '';
+
+  const entry = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    deck_id: currentDeckId,
+    deck_name: currentDeckName,
+    total_rounds: roundQueue.length,
+    total_seconds: totalSec,
+    guessed_text: prefix + guessedText,
+    target_text: prefix + (targetText || guessedText),
+    wrong_rounds: wrongRoundsStr || '',
+    created_at: formatNow()
+  };
+
+  store.logs.unshift(entry);
+  if (store.logs.length > 30) {
+    store.logs = store.logs.slice(0, 30);
+    store.baselineIndex = Math.min(store.baselineIndex, store.logs.length);
+  }
+  saveStore(store);
+  refreshTopScoreFromLocal();
+}
+
+function confirmCorrect() {
+  const guessedText = document.getElementById('result-en').innerText;
+  finishCurrentGame(true);
+  sendPracticeLogBackground(guessedText, isRetryWrongMode ? '重练后全对' : '无错题');
+  returnToWelcome();
+}
+
+function showCorrection() {
+  document.getElementById('view-result').classList.add('hidden');
+  document.getElementById('view-correction').classList.remove('hidden');
+  document.getElementById('analysis-result').classList.add('hidden');
+  document.getElementById('correction-actions').classList.add('hidden');
+  document.getElementById('retry-wrong-btn').classList.add('hidden');
+
+  const listEl = document.getElementById('correction-list');
+  listEl.innerHTML = '';
+
+  phrases.forEach(target => {
+    listEl.appendChild(createItem(target, (chosenTarget, itemEl) => {
+      listEl.querySelectorAll('.phrase-item').forEach(el => el.classList.remove('selected-target'));
+      itemEl.classList.add('selected-target');
+
+      const reportBox = document.getElementById('analysis-result');
+      reportBox.classList.remove('hidden');
+      document.getElementById('correction-actions').classList.remove('hidden');
+
+      const wrongBitIndices = [];
+      const wrongSummary = [];
+      const rightCards = [];
+      let detailHtml = '';
+
+      for (let i = 0; i < roundQueue.length; i++) {
+        const bitIdx = roundQueue[i];
+        const shouldHave = (chosenTarget.id & (1 << bitIdx)) !== 0;
+        const playerChoseYes = Boolean(userChoices[bitIdx]);
+        const isMatched = shouldHave === playerChoseYes;
+        const sec = roundDurations[bitIdx] ?? '-';
+
+        const rightText = shouldHave ? '✅ 应该选【有的】' : '❌ 应该选【没有】';
+        const playerText = playerChoseYes ? '选了【有的】' : '选了【没有】';
+
+        if (shouldHave) rightCards.push(`第 ${i + 1} 组`);
+
+        if (!isMatched) {
+          wrongBitIndices.push(bitIdx);
+          const reason = playerChoseYes ? '多选了（实际没有）' : '漏选了（实际有）';
+          wrongSummary.push(`第 ${i + 1} 组（${reason}）`);
+          detailHtml += `<li><span class="wrong-tag">✘ 第 ${i + 1} 组（用时 ${sec}s）：</span>正确答案是 <b>${rightText}</b>，你当时${playerText} → <span class="wrong-tag">${reason}</span></li>`;
+        } else {
+          detailHtml += `<li><span class="correct-tag">✔ 第 ${i + 1} 组（用时 ${sec}s）：</span>正确答案是 <b>${rightText}</b>，你当时${playerText}</li>`;
+        }
+      }
+
+      finishCurrentGame(wrongBitIndices.length === 0);
+
+      let wrongMaskSum = 0;
+      wrongBitIndices.forEach(bit => { wrongMaskSum += (1 << bit); });
+      const baseCorrectSum = chosenTarget.id & (~wrongMaskSum);
+
+      const retryBtn = document.getElementById('retry-wrong-btn');
+      if (wrongBitIndices.length > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.dataset.wrongBits = JSON.stringify(wrongBitIndices);
+        retryBtn.dataset.baseSum = String(baseCorrectSum);
+        retryBtn.dataset.targetPhrase = JSON.stringify(chosenTarget);
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      reportBox.innerHTML = `
+        <b>🔍 侦探调查报告</b><br>
+        你心里想的是：<span class="correct-tag">${chosenTarget.english}</span>（编号 #${chosenTarget.id}）<br>
+        <div><b>包含该词条的卡片（应选“有的”）：</b><span class="correct-tag">${rightCards.length ? rightCards.join('、') : '无'}</span></div>
+        <div style="margin-top:6px" class="${wrongSummary.length ? 'wrong-tag' : 'correct-tag'}">
+          ${wrongSummary.length ? `出错卡片（${wrongSummary.length} 张）：${wrongSummary.join('、')}` : '本轮选择全部一致！请核对心里想的词条。'}
+        </div>
+        <ul class="card-check-list">${detailHtml}</ul>
+      `;
+
+      sendPracticeLogBackground(chosenTarget.english, wrongSummary.join('；') || '全部正确');
+    }));
+  });
+}
+
+function startWrongCardsRetry() {
+  const retryBtn = document.getElementById('retry-wrong-btn');
+  const wrongBits = JSON.parse(retryBtn.dataset.wrongBits || '[]');
+  const baseSum = Number(retryBtn.dataset.baseSum || 0);
+  const targetObj = JSON.parse(retryBtn.dataset.targetPhrase || 'null');
+  if (wrongBits.length > 0) {
+    beginGameSession(wrongBits, true, baseSum, targetObj);
+  }
+}
+
+function escapeAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function refreshEditorMeta() {
+  const rows = document.querySelectorAll('#editor-list .edit-row');
+  rows.forEach((row, idx) => {
+    row.querySelector('.row-num').innerText = `#${idx + 1}`;
+  });
+  const rounds = calcRounds(rows.length);
+  document.getElementById('editor-meta').innerText =
+    `词库「${currentDeckName}」当前共 ${rows.length} 行 → 自动生成 ${rounds} 组卡片`;
+}
+
+function createEditorRowEl(en = '', zh = '') {
+  const row = document.createElement('div');
+  row.className = 'edit-row';
+  row.innerHTML = `
+    <span class="row-num" style="color:#64748b;font-weight:bold;"></span>
+    <input class="inp-en" placeholder="主词条" value="${escapeAttr(en)}">
+    <input class="inp-zh" placeholder="副词条/释义（可留空）" value="${escapeAttr(zh)}">
+    <button type="button" class="btn-del" onclick="removeEditorRow(this)">删除</button>
+  `;
+  return row;
+}
+
+function showEditor() {
+  document.getElementById('view-welcome').classList.add('hidden');
+  document.getElementById('view-editor').classList.remove('hidden');
+  document.getElementById('editor-status').innerText = '';
+  document.getElementById('bulk-input').value = '';
+  const el = document.getElementById('editor-list');
+  el.innerHTML = '';
+  phrases.forEach(p => el.appendChild(createEditorRowEl(p.english, p.chinese)));
+  refreshEditorMeta();
+}
+
+function addEditorRow() {
+  const el = document.getElementById('editor-list');
+  const row = createEditorRowEl('', '');
+  el.appendChild(row);
+  refreshEditorMeta();
+  el.scrollTop = el.scrollHeight;
+  row.querySelector('.inp-en').focus();
+}
+
+function removeEditorRow(btn) {
+  const rows = document.querySelectorAll('#editor-list .edit-row');
+  if (rows.length <= 2) {
+    alert('至少需要保留 2 个词条哦！');
+    return;
+  }
+  btn.closest('.edit-row').remove();
+  refreshEditorMeta();
+}
+
+function importBulkText() {
+  const raw = document.getElementById('bulk-input').value;
+  const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const statusEl = document.getElementById('editor-status');
+
+  if (!lines.length) {
+    statusEl.className = 'status-tip status-err';
+    statusEl.innerText = '请先在文本框中粘贴词条内容！';
+    return;
+  }
+
+  const listEl = document.getElementById('editor-list');
+  // 如果当前只有默认的4条占位示例，先自动清空方便直接导入
+  const existingInputs = Array.from(listEl.querySelectorAll('.inp-en')).map(i => i.value.trim());
+  if (existingInputs.length === 4 && existingInputs.every(v => v.startsWith('示例词条'))) {
+    listEl.innerHTML = '';
+  }
+
+  let addedCount = 0;
+  lines.forEach(line => {
+    let en = '';
+    let zh = '';
+    if (line.includes('|')) {
+      const idx = line.indexOf('|');
+      en = line.slice(0, idx).trim();
+      zh = line.slice(idx + 1).trim();
+    } else if (/[,，\t]/.test(line)) {
+      const parts = line.split(/[,，\t]/);
+      en = (parts[0] || '').trim();
+      zh = parts.slice(1).join(' ').trim();
+    } else if (/\s+/.test(line)) {
+      const idx = line.search(/\s+/);
+      en = line.slice(0, idx).trim();
+      zh = line.slice(idx).trim();
+    } else {
+      en = line;
+      zh = line;
+    }
+
+    if (en) {
+      listEl.appendChild(createEditorRowEl(en, zh || en));
+      addedCount++;
+    }
+  });
+
+  document.getElementById('bulk-input').value = '';
+  refreshEditorMeta();
+  listEl.scrollTop = listEl.scrollHeight;
+  statusEl.className = 'status-tip';
+  statusEl.innerText = `⚡ 已追加 ${addedCount} 条词目到上方列表，记得点击「保存到当前词库」！`;
+}
+
+function savePhrases() {
+  const rows = document.querySelectorAll('#editor-list .edit-row');
+  const statusEl = document.getElementById('editor-status');
+  const updated = [];
+
+  rows.forEach(row => {
+    const en = row.querySelector('.inp-en').value.trim();
+    const zh = row.querySelector('.inp-zh').value.trim();
+    if (en) {
+      updated.push({
+        id: updated.length + 1,
+        english: en,
+        chinese: zh || en
+      });
+    }
+  });
+
+  if (updated.length < 2) {
+    statusEl.className = 'status-tip status-err';
+    statusEl.innerText = '❌ 至少需要保留 2 个有效词条！';
+    return;
+  }
+
+  const targetDeck = store.decks.find(d => d.id === Number(currentDeckId));
+  if (targetDeck) {
+    targetDeck.phrases = updated;
+    saveStore(store);
+  }
+
+  initApp();
+  document.getElementById('deck-select').value = String(currentDeckId);
+  onDeckChange();
+
+  statusEl.className = 'status-tip';
+  statusEl.innerText = `✅ 已保存 ${updated.length} 个词条到「${currentDeckName}」！`;
+}
+
+function showLogs() {
+  document.getElementById('view-welcome').classList.add('hidden');
+  document.getElementById('view-logs').classList.remove('hidden');
+  renderLogsTable();
+}
+
+function renderLogsTable() {
+  const container = document.getElementById('logs-container');
+  const logs = Array.isArray(store.logs) ? store.logs : [];
+
+  if (!logs.length) {
+    container.innerHTML = '<p style="color:#64748b;padding:24px 0;">暂无练习记录，完成一轮挑战后会自动保存在这里。</p>';
+    return;
+  }
+
+  const rowsHtml = logs.map((r, idx) => {
+    const sc = calcLogScore(r.wrong_rounds);
+    const scBadge = sc === 10
+      ? '<span class="correct-tag">10分</span>'
+      : '<span class="wrong-tag">0分</span>';
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(r.created_at)}</td>
+        <td>${escapeHtml(r.deck_name)}</td>
+        <td>${escapeHtml(r.target_text)}</td>
+        <td>${Number(r.total_seconds || 0).toFixed(1)}s</td>
+        <td>${scBadge}</td>
+        <td>${escapeHtml(r.wrong_rounds)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  container.innerHTML = `
+    <div style="overflow-x:auto;">
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>时间</th>
+            <th>词库</th>
+            <th>目标词条</th>
+            <th>用时</th>
+            <th>得分</th>
+            <th>错题情况</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function clearPracticeLogs() {
+  if (!confirm('确定要清空所有本地练习记录吗？')) return;
+  store.logs = [];
+  store.baselineIndex = 0;
+  saveStore(store);
+  refreshTopScoreFromLocal();
+  renderLogsTable();
+}
+
+initApp();
+</script>
+</body>
+</html>
